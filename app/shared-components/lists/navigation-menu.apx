@@ -64,4 +64,26 @@ list navigation-menu (
         }
     )
 
+    entry my-datasets (
+        label: My Datasets
+        icon {
+            imageIconCssClasses: fa-database
+        }
+        layout {
+            sequence: 40
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                6
+                7
+            ]
+        }
+        link {
+            target: {
+                page: 6
+            }
+        }
+    )
+
 )
