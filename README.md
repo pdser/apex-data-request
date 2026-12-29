@@ -2,7 +2,14 @@
 
 A small Oracle APEX app for sharing data between teams. You search for a dataset, ask for it, and the department that owns it approves or returns your request.
 
-I built it to learn how an APEX project is run from start to finish: design, issues, branches, tests, review and release. All names and data are made up.
+I built it to show how a small app grows, from the first requirements to a working release. All names and data are made up.
+
+The [design notes](docs/design.md) are a good place to start. They show two things:
+
+- **From requirements to release.** It starts with a business problem: people share data by email and USB drive. Then come the requirements, the rules, the data model and the build.
+- **From basic to full.** v1.0 covers the basic flow. v1.1 adds roles, reviews and a history. v1.2 adds a report and APIs.
+
+The issues, pull requests and releases show the rest of the SDLC.
 
 ## What you can do in v1.2
 
