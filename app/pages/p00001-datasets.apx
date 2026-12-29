@@ -7,6 +7,14 @@ page 1 (
         templateOptions: #DEFAULT#
     }
 
+    css {
+        inline:
+            ```css
+            /* Your own department: plain text, not a link */
+            .a-IRR-table td a[tabindex="-1"] { color: #6b6b6b; pointer-events: none; text-decoration: none; }
+            ```
+    }
+
     region breadcrumb (
         name: Breadcrumb
         type: breadcrumb
@@ -43,16 +51,13 @@ page 1 (
                        d.description,
                        p.name as department,
                        -- You don't need to ask for the data you look after
-                       case
-                         when not exists (select null
-                                          from   dr_users u
-                                          where  u.username      = :APP_USER
-                                          and    u.role          = 'APPROVER'
-                                          and    u.department_id = d.department_id)
-                         then 'Ask for this'
-                       end as ask
+                       case when me.username is null then 'Ask for this' else 'Your department' end as ask,
+                       case when me.username is null then 0 else -1 end as ask_tab
                 from   dr_datasets d
                 join   dr_departments p on p.department_id = d.department_id
+                left   join dr_users me on  me.username      = :APP_USER
+                                        and me.role          = 'APPROVER'
+                                        and me.department_id = d.department_id
                 where  d.status = 'PUBLISHED'
                 ```
         }
@@ -159,9 +164,26 @@ page 1 (
                     clearCache: 2
                 }
                 linkText: #ASK#
+                linkAttributes: tabindex="#ASK_TAB#"
             }
             advanced {
                 endUserAlias: E
+            }
+        )
+
+        column ASK_TAB (
+            type: hidden
+            heading {
+                heading: Tab
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: F
             }
         )
 
