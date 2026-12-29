@@ -57,4 +57,82 @@ erDiagram
   }
 ```
 
-Department and owner are plain text for now. They get their own tables in v1.1.
+Department and owner are plain text in v1.0. They get their own tables in v1.1.
+
+## Roles in v1.1
+
+| Role | What they do |
+| --- | --- |
+| Requester | Search for data and ask for it |
+| Approver | Look after the datasets of their department, and decide on requests for them |
+| Admin | Check datasets before they go live, and set up users |
+
+A user has one role and one department. Approvers and admins can ask for data too.
+
+## Rules in v1.1
+
+- You can only add datasets for your own department, and only decide on requests for them
+- An admin checks a dataset before it goes live
+- You can only edit a draft. To change a live dataset, move it back to draft first
+- You can't move it back while someone is waiting for an answer
+- If your request is returned, you can change it and send it again
+- Every step of a request is logged
+
+## Tables in v1.1
+
+```mermaid
+erDiagram
+  DR_DEPARTMENTS ||--o{ DR_USERS : has
+  DR_DEPARTMENTS ||--o{ DR_DATASETS : owns
+  DR_USERS ||--o{ DR_REQUESTS : sends
+  DR_DATASETS ||--o{ DR_REQUESTS : has
+  DR_REQUESTS ||--o{ DR_REQUEST_LOG : has
+  DR_DEPARTMENTS {
+    number department_id PK
+    varchar2 name
+  }
+  DR_USERS {
+    varchar2 username PK
+    varchar2 full_name
+    number department_id FK
+    varchar2 role "REQUESTER, APPROVER or ADMIN"
+  }
+  DR_DATASETS {
+    number dataset_id PK
+    varchar2 title
+    varchar2 description
+    number department_id FK
+    varchar2 status "DRAFT, IN_REVIEW or PUBLISHED"
+    varchar2 review_note
+    varchar2 published_by FK
+    date published_on
+    date created_on
+  }
+  DR_REQUESTS {
+    number request_id PK
+    number dataset_id FK
+    varchar2 requester FK
+    varchar2 purpose
+    date requested_until
+    varchar2 status "PENDING, APPROVED or RETURNED"
+    varchar2 decided_by FK
+    date decided_on
+    varchar2 return_reason
+    date approved_until
+    date created_on
+  }
+  DR_REQUEST_LOG {
+    number log_id PK
+    number request_id FK
+    varchar2 action_code "SUBMITTED, APPROVED, RETURNED or RESUBMITTED"
+    varchar2 actor FK
+    varchar2 note
+    date created_on
+  }
+```
+
+## Moving from v1.0 to v1.1
+
+I add the new columns first, move the data, change the pages, and drop the old columns last. The app keeps working at every step.
+
+v1.0 let one person own data in two departments. In v1.1 a user has one department, so they keep the department of their first dataset. The other department needs a new approver.
