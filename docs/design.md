@@ -14,7 +14,7 @@ It does not store or clean the data itself. It only tracks what exists, who aske
 | --- | --- |
 | v1.0 | Add a dataset and publish it yourself, search, ask for it, approve or return, see the result |
 | v1.1 | An admin checks a dataset before it goes live. Departments and roles, resubmit, history |
-| v1.2 | A report of who shared what, with whom and until when |
+| v1.2 | A report of who shared what, with whom and until when. Two read-only APIs |
 
 I want the whole flow working first, even if each step is basic. After that I add to it.
 
@@ -137,3 +137,42 @@ erDiagram
 I add the new columns first, move the data, change the pages, and drop the old columns last. The app keeps working at every step.
 
 v1.0 let one person own data in two departments. In v1.1 a user has one department, so they keep the department of their first dataset. The other department needs a new approver.
+
+## Rules in v1.2
+
+- Only an admin can see the sharing report
+- Once the end date has passed, the report shows the access as expired
+- Adding a user must not overwrite someone who is already there
+- The APIs only read data. You need permission to see who is using what
+
+## Report in v1.2
+
+No new tables. `DR_SHARING_REPORT_V` is a view with one row for each approved request. It compares `approved_until` with today to work out if the access is still active.
+
+```mermaid
+erDiagram
+  DR_REQUESTS ||--o| DR_SHARING_REPORT_V : "shown once approved"
+  DR_SHARING_REPORT_V {
+    number request_id
+    varchar2 dataset_title
+    varchar2 owner_department
+    varchar2 requester
+    varchar2 requester_department
+    varchar2 purpose
+    varchar2 approver
+    date approved_on
+    date approved_until
+    varchar2 access_status "Active or Expired"
+  }
+```
+
+## APIs in v1.2
+
+Other systems can read the data through ORDS and get JSON back.
+
+| Endpoint | What you get | Access |
+| --- | --- | --- |
+| `GET /catalogue/datasets` | Title, description and department of each published dataset | Open to anyone |
+| `GET /sharing/active` | Who is using which dataset, and until when | OAuth2. No token means 401 |
+
+The catalogue is there to be searched, so it is open. Who uses what is more sensitive, so the caller needs a token. ORDS handles the tokens. Client secrets never go in this repo.
