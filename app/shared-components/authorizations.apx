@@ -9,3 +9,30 @@ authorization administration-rights (
     }
 )
 
+authorization is-admin (
+    name: Is Admin
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return nvl(user_api.role_of(:APP_USER), 'NONE') = 'ADMIN';
+    }
+    error {
+        errorMessage: Only an admin can open this page.
+    }
+    advanced {
+        evaluationType: perPageView
+    }
+)
+
+authorization is-approver (
+    name: Is Approver
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return nvl(user_api.role_of(:APP_USER), 'NONE') = 'APPROVER';
+    }
+    error {
+        errorMessage: Only an approver can open this page.
+    }
+    advanced {
+        evaluationType: perPageView
+    }
+)

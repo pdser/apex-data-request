@@ -1,0 +1,460 @@
+page 8 (
+    name: My Request
+    alias: MY-REQUEST
+    title: My Request
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region history (
+        name: History
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select l.created_on,
+                       u.full_name,
+                       initcap(l.action_code) as action,
+                       l.note
+                from   dr_request_log l
+                join   dr_users u    on u.username   = l.actor
+                join   dr_requests r on r.request_id = l.request_id
+                join   dr_datasets d on d.dataset_id = r.dataset_id
+                where  l.request_id = :P8_REQUEST_ID
+                and    r.requester = :APP_USER
+                order  by l.log_id
+                ```
+        }
+        layout {
+            sequence: 15
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
+        }
+        messages {
+            whenNoDataFound: Nothing has happened yet.
+        }
+
+        column CREATED_ON (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Date
+            }
+            layout {
+                sequence: 1
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column FULL_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Who
+            }
+            layout {
+                sequence: 2
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ACTION (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: What
+            }
+            layout {
+                sequence: 3
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column NOTE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Note
+            }
+            layout {
+                sequence: 4
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region my-request (
+        name: My Request
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.request_id,
+                       d.title,
+                       r.purpose,
+                       r.status,
+                       initcap(r.status) as status_label,
+                       r.requested_until,
+                       r.approved_until,
+                       r.return_reason
+                from   dr_requests r
+                join   dr_datasets d on d.dataset_id = r.dataset_id
+                where  r.requester = :APP_USER
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P8_APPROVED_UNTIL (
+        type: displayOnly
+        label {
+            label: Approved until
+            alignment: right
+        }
+        layout {
+            sequence: 60
+            region: @my-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @my-request
+            column: APPROVED_UNTIL
+            dataType: date
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P8_APPROVED_UNTIL
+        }
+    )
+
+    pageItem P8_PURPOSE (
+        type: textarea
+        label {
+            label: What do you need it for?
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @my-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            valueRequired: true
+            maxLength: 1000
+        }
+        source {
+            formRegion: @my-request
+            column: PURPOSE
+            dataType: varchar2
+        }
+        readOnly {
+            type: expression
+            plsqlExpression: :P8_STATUS <> 'RETURNED'
+        }
+    )
+
+    pageItem P8_REQUESTED_UNTIL (
+        type: datePicker
+        label {
+            label: Until when?
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @my-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @my-request
+            column: REQUESTED_UNTIL
+            dataType: date
+        }
+        readOnly {
+            type: expression
+            plsqlExpression: :P8_STATUS <> 'RETURNED'
+        }
+    )
+
+    pageItem P8_REQUEST_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @my-request
+            slot: regionBody
+        }
+        source {
+            formRegion: @my-request
+            column: REQUEST_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P8_RETURN_REASON (
+        type: displayOnly
+        label {
+            label: Why it was returned
+            alignment: right
+        }
+        layout {
+            sequence: 35
+            region: @my-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @my-request
+            column: RETURN_REASON
+            dataType: varchar2
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P8_RETURN_REASON
+        }
+    )
+
+    pageItem P8_STATUS (
+        type: hidden
+        layout {
+            sequence: 15
+            region: @my-request
+            slot: regionBody
+        }
+        source {
+            formRegion: @my-request
+            column: STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P8_STATUS_LABEL (
+        type: displayOnly
+        label {
+            label: Status
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @my-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @my-request
+            column: STATUS_LABEL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P8_TITLE (
+        type: displayOnly
+        label {
+            label: Dataset
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @my-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @my-request
+            column: TITLE
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Close
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button send (
+        buttonName: SEND
+        label: Send Again
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P8_STATUS = 'RETURNED'
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 801
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SEND
+        }
+    )
+
+    process initialize-form (
+        name: Initialize Form
+        type: formInitialization
+        formRegion: @my-request
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 802
+        }
+    )
+
+    process resubmit-request (
+        name: Resubmit Request
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                request_api.resubmit_request (
+                  p_request_id      => :P8_REQUEST_ID,
+                  p_user            => :APP_USER,
+                  p_purpose         => :P8_PURPOSE,
+                  p_requested_until => to_date(:P8_REQUESTED_UNTIL, 'DD-MON-YYYY')
+                );
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 803
+        }
+        successMessage {
+            successMessage: Request sent again.
+        }
+        serverSideCondition {
+            whenButtonPressed: @send
+        }
+    )
+
+)

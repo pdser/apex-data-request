@@ -11,6 +11,10 @@ page 5 (
         chained: false
     }
 
+    security {
+        authorizationScheme: @is-approver
+    }
+
     region buttons (
         name: Buttons
         type: staticContent
@@ -24,6 +28,110 @@ page 5 (
         }
     )
 
+    region history (
+        name: History
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select l.created_on,
+                       u.full_name,
+                       initcap(l.action_code) as action,
+                       l.note
+                from   dr_request_log l
+                join   dr_users u    on u.username   = l.actor
+                join   dr_requests r on r.request_id = l.request_id
+                join   dr_datasets d on d.dataset_id = r.dataset_id
+                where  l.request_id = :P5_REQUEST_ID
+                and    d.department_id = (select department_id
+                                         from   dr_users
+                                         where  username = :APP_USER
+                                         and    role     = 'APPROVER')
+                order  by l.log_id
+                ```
+        }
+        layout {
+            sequence: 15
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
+        }
+        messages {
+            whenNoDataFound: Nothing has happened yet.
+        }
+
+        column CREATED_ON (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Date
+            }
+            layout {
+                sequence: 1
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column FULL_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Who
+            }
+            layout {
+                sequence: 2
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ACTION (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: What
+            }
+            layout {
+                sequence: 3
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column NOTE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Note
+            }
+            layout {
+                sequence: 4
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
     region review-request (
         name: Review Request
         type: form
@@ -34,13 +142,17 @@ page 5 (
                 ```sql
                 select r.request_id,
                        d.title,
-                       r.requester,
+                       u.full_name as requester,
                        r.purpose,
                        r.requested_until,
                        r.requested_until as approved_until
                 from   dr_requests r
                 join   dr_datasets d on d.dataset_id = r.dataset_id
-                where  d.owner_user = :APP_USER
+                join   dr_users u    on u.username   = r.requester
+                where  d.department_id = (select department_id
+                                        from   dr_users
+                                        where  username = :APP_USER
+                                        and    role     = 'APPROVER')
                 ```
         }
         layout {

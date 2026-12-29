@@ -7,6 +7,10 @@ page 4 (
         templateOptions: #DEFAULT#
     }
 
+    security {
+        authorizationScheme: @is-approver
+    }
+
     region breadcrumb (
         name: Breadcrumb
         type: breadcrumb
@@ -40,14 +44,18 @@ page 4 (
                 ```sql
                 select r.request_id,
                        d.title,
-                       r.requester,
+                       u.full_name as requester,
                        r.purpose,
                        r.requested_until,
                        r.created_on
                 from   dr_requests r
                 join   dr_datasets d on d.dataset_id = r.dataset_id
+                join   dr_users u    on u.username   = r.requester
                 where  r.status = 'PENDING'
-                and    d.owner_user = :APP_USER
+                and    d.department_id = (select department_id
+                                        from   dr_users
+                                        where  username = :APP_USER
+                                        and    role     = 'APPROVER')
                 ```
         }
         layout {

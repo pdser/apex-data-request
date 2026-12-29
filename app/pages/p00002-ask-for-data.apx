@@ -32,9 +32,10 @@ page 2 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select dataset_id, title, department
-                from   dr_datasets
-                where  status = 'PUBLISHED'
+                select d.dataset_id, d.title, p.name as department
+                from   dr_datasets d
+                join   dr_departments p on p.department_id = d.department_id
+                where  d.status = 'PUBLISHED'
                 ```
         }
         layout {

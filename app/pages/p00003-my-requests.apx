@@ -40,15 +40,16 @@ page 3 (
                 ```sql
                 select r.request_id,
                        d.title,
-                       d.owner_user,
+                       p.name as department,
                        r.purpose,
-                       r.status,
+                       initcap(r.status) as status,
                        r.requested_until,
                        r.approved_until,
                        r.return_reason,
                        r.created_on
                 from   dr_requests r
-                join   dr_datasets d on d.dataset_id = r.dataset_id
+                join   dr_datasets d    on d.dataset_id    = r.dataset_id
+                join   dr_departments p on p.department_id = d.department_id
                 where  r.requester = :APP_USER
                 ```
         }
@@ -62,6 +63,17 @@ page 3 (
                 #DEFAULT#
                 t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
             ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 8
+                items: {
+                    P8_REQUEST_ID: \#REQUEST_ID#\
+                }
+                clearCache: 8
+            }
+            linkIcon: <span role="img" aria-label="Open" class="fa fa-search" title="Open"></span>
         }
         pagination {
             type: rowRangesXToY
@@ -103,10 +115,10 @@ page 3 (
             }
         )
 
-        column OWNER_USER (
+        column DEPARTMENT (
             type: plainText
             heading {
-                heading: Owner
+                heading: Department
             }
             layout {
                 sequence: 30
@@ -221,6 +233,31 @@ page 3 (
             }
             advanced {
                 endUserAlias: I
+            }
+        )
+
+    )
+
+    dynamicAction refresh-after-dialog (
+        name: Refresh After Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @my-requests
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @my-requests
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
             }
         )
 
