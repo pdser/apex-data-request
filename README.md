@@ -4,7 +4,7 @@ A small Oracle APEX app for sharing data between teams. You search for a dataset
 
 I built it to learn how an APEX project is run from start to finish: design, issues, branches, tests, review and release. All names and data are made up.
 
-## What you can do in v1.1
+## What you can do in v1.2
 
 **Everyone**
 - Search the published datasets and ask for one
@@ -18,6 +18,10 @@ I built it to learn how an APEX project is run from start to finish: design, iss
 **Admins**
 - Check a dataset before it goes live
 - Give people a department and a role
+- See who shared what, with whom and until when
+
+**Other systems**
+- Read the data through two APIs
 
 ## How it is built
 
@@ -26,10 +30,40 @@ I built it to learn how an APEX project is run from start to finish: design, iss
 | `db/changes` | Tables and demo data. New changes go in new files |
 | `db/packages` | The rules: `request_api`, `dataset_api` and `user_api`. `app_errors` makes error messages readable |
 | `db/tests` | Tests for those rules |
+| `db/ords` | The two APIs |
 | `app` | The APEX app in APEXlang, one file per page |
 | `docs` | [Design](docs/design.md) and data model |
 
 The pages don't change data directly. They call the packages, so the rules are the same everywhere. Hiding a menu item is not enough on its own, so the packages check the role too.
+
+## APIs
+
+Both are read-only and return JSON. Click to try them:
+
+| Endpoint | What you get |
+| --- | --- |
+| [`/catalogue/datasets`](https://oracleapex.com/ords/correctiondemo/data-requests/v1/catalogue/datasets) | The published datasets |
+| [`/sharing/active`](https://oracleapex.com/ords/correctiondemo/data-requests/v1/sharing/active) | Who is using what, and until when |
+
+The second one looks like this:
+
+```json
+{
+  "items": [
+    {
+      "dataset_title": "Monthly spend by cost centre",
+      "owner_department": "Finance",
+      "requester": "John",
+      "requester_department": "Operations",
+      "approved_until": "2027-02-27"
+    }
+  ]
+}
+```
+
+**About access.** Both links are open here so you can see the result. The data is made up.
+
+In production, who uses what should not be public. `db/ords/protect_sharing_api.sql` puts OAuth2 on the sharing API. After that, a call without a token gets a 401. The catalogue is there to be searched, so it stays open.
 
 ## Install
 
@@ -53,14 +87,15 @@ The demo users are below. Create them in your workspace to try the app.
 
 If you leave out the demo data, add your departments and your first admin with SQL. After that, use the Users page.
 
-## Upgrade from v1.0
+## Upgrade
+
+**From v1.1:** run `upgrade_v1_2.sql`, then import the new app over the old one.
+
+**From v1.0:**
 
 1. Take a backup.
 2. Run `upgrade_v1_1.sql`. It moves your data into the new tables.
-3. Import the new app over the old one, with the same application ID.
+3. Run `upgrade_v1_2.sql`.
+4. Import the new app over the old one, with the same application ID.
 
-The v1.0 pages stop working after step 2, so do both in one go. Then check the Users page. Dataset owners are now approvers, and each has the department of their first dataset.
-
-## What is next
-
-v1.2 adds a report of who shared what with whom, and until when.
+The v1.0 pages stop working after step 2, so do steps 2 to 4 in one go. Then check the Users page. Dataset owners are now approvers, and each has the department of their first dataset.

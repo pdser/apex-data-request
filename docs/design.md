@@ -143,7 +143,7 @@ v1.0 let one person own data in two departments. In v1.1 a user has one departme
 - Only an admin can see the sharing report
 - Once the end date has passed, the report shows the access as expired
 - Adding a user must not overwrite someone who is already there
-- The APIs only read data. You need permission to see who is using what
+- The APIs only read data. In production, you need permission to see who is using what
 
 ## Report in v1.2
 
@@ -172,7 +172,9 @@ Other systems can read the data through ORDS and get JSON back.
 
 | Endpoint | What you get | Access |
 | --- | --- | --- |
-| `GET /catalogue/datasets` | Title, description and department of each published dataset | Open to anyone |
-| `GET /sharing/active` | Who is using which dataset, and until when | OAuth2. No token means 401 |
+| `GET /catalogue/datasets` | Title, description and department of each published dataset | Open |
+| `GET /sharing/active` | Who is using which dataset, and until when | Open in the demo. OAuth2 in production |
 
-The catalogue is there to be searched, so it is open. Who uses what is more sensitive, so the caller needs a token. ORDS handles the tokens. Client secrets never go in this repo.
+The catalogue is there to be searched, so it is always open. Who uses what is more sensitive. In production the caller needs a token, and ORDS handles that. The demo leaves it open so people can click the link and see the result. All demo data is made up.
+
+The OAuth2 setup is in its own script, `db/ords/protect_sharing_api.sql`. Client secrets never go in this repo.
