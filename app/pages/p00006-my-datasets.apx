@@ -7,6 +7,10 @@ page 6 (
         templateOptions: #DEFAULT#
     }
 
+    security {
+        authorizationScheme: @is-approver
+    }
+
     region breadcrumb (
         name: Breadcrumb
         type: breadcrumb
@@ -41,11 +45,15 @@ page 6 (
                 select dataset_id,
                        title,
                        description,
-                       department,
-                       status,
+                       initcap(replace(status, '_', ' ')) as status,
+                       review_note,
+                       published_on,
                        created_on
                 from   dr_datasets
-                where  owner_user = :APP_USER
+                where  department_id = (select department_id
+                                        from   dr_users
+                                        where  username = :APP_USER
+                                        and    role     = 'APPROVER')
                 ```
         }
         layout {
@@ -74,7 +82,7 @@ page 6 (
             type: rowRangesXToY
         }
         messages {
-            whenNoDataFound: You haven't added any datasets yet.
+            whenNoDataFound: Your department has no datasets yet.
         }
 
         column DATASET_ID (
@@ -126,10 +134,10 @@ page 6 (
             }
         )
 
-        column DEPARTMENT (
+        column STATUS (
             type: plainText
             heading {
-                heading: Department
+                heading: Status
             }
             layout {
                 sequence: 40
@@ -142,10 +150,10 @@ page 6 (
             }
         )
 
-        column STATUS (
+        column REVIEW_NOTE (
             type: plainText
             heading {
-                heading: Status
+                heading: What to Change
             }
             layout {
                 sequence: 50
@@ -158,10 +166,10 @@ page 6 (
             }
         )
 
-        column CREATED_ON (
+        column PUBLISHED_ON (
             type: plainText
             heading {
-                heading: Added On
+                heading: Published On
             }
             layout {
                 sequence: 60
@@ -174,6 +182,25 @@ page 6 (
             }
             advanced {
                 endUserAlias: F
+            }
+        )
+
+        column CREATED_ON (
+            type: plainText
+            heading {
+                heading: Added On
+            }
+            layout {
+                sequence: 70
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            source {
+                dataType: date
+            }
+            advanced {
+                endUserAlias: G
             }
         )
 

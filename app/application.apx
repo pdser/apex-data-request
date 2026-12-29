@@ -1,5 +1,6 @@
 app DATA-REQUESTS (
     name: Data Requests
+    version: Release 1.1
     logo {
         type: text
         text: Data Requests

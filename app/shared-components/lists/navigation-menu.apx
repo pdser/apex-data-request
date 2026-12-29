@@ -33,7 +33,10 @@ list navigation-menu (
         }
         isCurrent {
             type: pages
-            pages: 3
+            pages: [
+                3
+                8
+            ]
         }
         link {
             target: {
@@ -62,6 +65,9 @@ list navigation-menu (
                 page: 4
             }
         }
+        security {
+            authorizationScheme: @is-approver
+        }
     )
 
     entry my-datasets (
@@ -83,6 +89,59 @@ list navigation-menu (
             target: {
                 page: 6
             }
+        }
+        security {
+            authorizationScheme: @is-approver
+        }
+    )
+
+    entry datasets-to-check (
+        label: Datasets to Check
+        icon {
+            imageIconCssClasses: fa-check-square-o
+        }
+        layout {
+            sequence: 50
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                9
+                10
+            ]
+        }
+        link {
+            target: {
+                page: 9
+            }
+        }
+        security {
+            authorizationScheme: @is-admin
+        }
+    )
+
+    entry users (
+        label: Users
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 60
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                11
+                12
+            ]
+        }
+        link {
+            target: {
+                page: 11
+            }
+        }
+        security {
+            authorizationScheme: @is-admin
         }
     )
 

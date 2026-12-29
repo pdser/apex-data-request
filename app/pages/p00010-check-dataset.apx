@@ -1,0 +1,310 @@
+page 10 (
+    name: Check Dataset
+    alias: CHECK-DATASET
+    title: Check Dataset
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+
+    security {
+        authorizationScheme: @is-admin
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region check-dataset (
+        name: Check Dataset
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select d.dataset_id,
+                       d.title,
+                       d.description,
+                       p.name as department
+                from   dr_datasets d
+                join   dr_departments p on p.department_id = d.department_id
+                where  d.status = 'IN_REVIEW'
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P10_DATASET_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @check-dataset
+            slot: regionBody
+        }
+        source {
+            formRegion: @check-dataset
+            column: DATASET_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P10_DEPARTMENT (
+        type: displayOnly
+        label {
+            label: Department
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @check-dataset
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @check-dataset
+            column: DEPARTMENT
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_DESCRIPTION (
+        type: displayOnly
+        label {
+            label: Description
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @check-dataset
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @check-dataset
+            column: DESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_NOTE (
+        type: textarea
+        label {
+            label: If you send it back, say what to change
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @check-dataset
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 3
+        }
+        validation {
+            maxLength: 1000
+        }
+    )
+
+    pageItem P10_TITLE (
+        type: displayOnly
+        label {
+            label: Title
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @check-dataset
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @check-dataset
+            column: TITLE
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button publish (
+        buttonName: PUBLISH
+        label: Publish
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button send-back (
+        buttonName: SEND_BACK
+        label: Send Back
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 1001
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: PUBLISH,SEND_BACK
+        }
+    )
+
+    process initialize-form (
+        name: Initialize Form
+        type: formInitialization
+        formRegion: @check-dataset
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 1002
+        }
+    )
+
+    process publish-dataset (
+        name: Publish Dataset
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                dataset_api.publish (
+                  p_dataset_id => :P10_DATASET_ID,
+                  p_user       => :APP_USER
+                );
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 1003
+        }
+        successMessage {
+            successMessage: Dataset published.
+        }
+        serverSideCondition {
+            whenButtonPressed: @publish
+        }
+    )
+
+    process send-dataset-back (
+        name: Send Dataset Back
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                dataset_api.send_back (
+                  p_dataset_id => :P10_DATASET_ID,
+                  p_user       => :APP_USER,
+                  p_note       => :P10_NOTE
+                );
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 1004
+        }
+        successMessage {
+            successMessage: Dataset sent back.
+        }
+        serverSideCondition {
+            whenButtonPressed: @send-back
+        }
+    )
+
+)

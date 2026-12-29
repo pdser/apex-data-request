@@ -38,15 +38,22 @@ page 1 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select dataset_id,
-                       title,
-                       description,
-                       department,
-                       owner_user,
-                       -- You can't ask for your own data
-                       case when owner_user <> :APP_USER then 'Ask for this' end as ask
-                from   dr_datasets
-                where  status = 'PUBLISHED'
+                select d.dataset_id,
+                       d.title,
+                       d.description,
+                       p.name as department,
+                       -- You don't need to ask for the data you look after
+                       case
+                         when not exists (select null
+                                          from   dr_users u
+                                          where  u.username      = :APP_USER
+                                          and    u.role          = 'APPROVER'
+                                          and    u.department_id = d.department_id)
+                         then 'Ask for this'
+                       end as ask
+                from   dr_datasets d
+                join   dr_departments p on p.department_id = d.department_id
+                where  d.status = 'PUBLISHED'
                 ```
         }
         layout {
@@ -132,29 +139,13 @@ page 1 (
             }
         )
 
-        column OWNER_USER (
-            type: plainText
-            heading {
-                heading: Owner
-            }
-            layout {
-                sequence: 50
-            }
-            source {
-                dataType: varchar2
-            }
-            advanced {
-                endUserAlias: E
-            }
-        )
-
         column ASK (
             type: link
             heading {
                 heading: &nbsp;
             }
             layout {
-                sequence: 60
+                sequence: 50
             }
             source {
                 dataType: varchar2
@@ -170,7 +161,7 @@ page 1 (
                 linkText: #ASK#
             }
             advanced {
-                endUserAlias: F
+                endUserAlias: E
             }
         )
 
