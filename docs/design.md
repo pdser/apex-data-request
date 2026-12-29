@@ -4,6 +4,19 @@ In many offices, people share data by email or on a USB drive. Nobody can say la
 
 All names and data here are made up.
 
+## Requirements
+
+| Requirement | Release |
+| --- | --- |
+| People can find out what data other departments have | v1.0 |
+| They can ask for it online, and see what happened to their request | v1.0 |
+| Whoever looks after the data decides who can use it | v1.0. By department from v1.1 |
+| Someone checks a dataset before others can see it | v1.1 |
+| A returned request can be fixed and sent again | v1.1 |
+| There is a record of who did what | v1.1 |
+| An admin can see who is using what, and until when | v1.2 |
+| Other systems can read the data | v1.2 |
+
 ## What it does not do
 
 It does not store or clean the data itself. It only tracks what exists, who asked for it and who said yes. There are no emails, no single sign-on and only one approval step.
@@ -17,6 +30,18 @@ It does not store or clean the data itself. It only tracks what exists, who aske
 | v1.2 | A report of who shared what, with whom and until when. Two read-only APIs |
 
 I want the whole flow working first, even if each step is basic. After that I add to it.
+
+- **Why roles come second.** In v1.0 each dataset has one named owner. That is enough to test the flow, but it breaks when someone changes jobs. So v1.1 moves the decision to a department.
+- **Why the report comes last.** It is only useful once departments and approvals are right.
+
+## How each release is built
+
+1. Write the issues and update this page
+2. Write the change script and run it in development
+3. Write the packages and test the rules
+4. Build the pages on top of the packages
+5. Open a pull request, check it and merge it
+6. Tag the release
 
 ## Rules in v1.0
 
