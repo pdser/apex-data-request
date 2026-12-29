@@ -42,4 +42,26 @@ list navigation-menu (
         }
     )
 
+    entry waiting-for-me (
+        label: Waiting for Me
+        icon {
+            imageIconCssClasses: fa-inbox
+        }
+        layout {
+            sequence: 30
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                4
+                5
+            ]
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+    )
+
 )

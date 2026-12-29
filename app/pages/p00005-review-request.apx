@@ -1,0 +1,359 @@
+page 5 (
+    name: Review Request
+    alias: REVIEW-REQUEST
+    title: Review Request
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region review-request (
+        name: Review Request
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.request_id,
+                       d.title,
+                       r.requester,
+                       r.purpose,
+                       r.requested_until,
+                       r.requested_until as approved_until
+                from   dr_requests r
+                join   dr_datasets d on d.dataset_id = r.dataset_id
+                where  d.owner_user = :APP_USER
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P5_APPROVED_UNTIL (
+        type: datePicker
+        label {
+            label: Approve until
+            alignment: right
+        }
+        layout {
+            sequence: 60
+            region: @review-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @review-request
+            column: APPROVED_UNTIL
+            dataType: date
+        }
+    )
+
+    pageItem P5_PURPOSE (
+        type: displayOnly
+        label {
+            label: Purpose
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @review-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @review-request
+            column: PURPOSE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P5_REASON (
+        type: textarea
+        label {
+            label: If you return it, say why
+            alignment: right
+        }
+        layout {
+            sequence: 70
+            region: @review-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 3
+        }
+        validation {
+            maxLength: 1000
+        }
+    )
+
+    pageItem P5_REQUESTED_UNTIL (
+        type: displayOnly
+        label {
+            label: Asked until
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @review-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @review-request
+            column: REQUESTED_UNTIL
+            dataType: date
+        }
+    )
+
+    pageItem P5_REQUESTER (
+        type: displayOnly
+        label {
+            label: Requester
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @review-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @review-request
+            column: REQUESTER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P5_REQUEST_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @review-request
+            slot: regionBody
+        }
+        source {
+            formRegion: @review-request
+            column: REQUEST_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_TITLE (
+        type: displayOnly
+        label {
+            label: Dataset
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @review-request
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @review-request
+            column: TITLE
+            dataType: varchar2
+        }
+    )
+
+    button approve (
+        buttonName: APPROVE
+        label: Approve
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button return (
+        buttonName: RETURN
+        label: Return
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process approve-request (
+        name: Approve Request
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                request_api.approve_request (
+                  p_request_id     => :P5_REQUEST_ID,
+                  p_user           => :APP_USER,
+                  p_approved_until => to_date(:P5_APPROVED_UNTIL, 'DD-MON-YYYY')
+                );
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 501
+        }
+        successMessage {
+            successMessage: Request approved.
+        }
+        serverSideCondition {
+            whenButtonPressed: @approve
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 502
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPROVE,RETURN
+        }
+    )
+
+    process initialize-form (
+        name: Initialize Form
+        type: formInitialization
+        formRegion: @review-request
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 503
+        }
+    )
+
+    process return-request (
+        name: Return Request
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                request_api.return_request (
+                  p_request_id => :P5_REQUEST_ID,
+                  p_user       => :APP_USER,
+                  p_reason     => :P5_REASON
+                );
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 504
+        }
+        successMessage {
+            successMessage: Request returned.
+        }
+        serverSideCondition {
+            whenButtonPressed: @return
+        }
+    )
+
+)
