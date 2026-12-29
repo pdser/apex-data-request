@@ -16,6 +16,8 @@ whenever sqlerror exit failure rollback
 
 @db/changes/005_drop_old_columns.sql
 
+@db/changes/006_sharing_report.sql
+
 @db/packages/user_api.pks
 @db/packages/user_api.pkb
 @db/packages/dataset_api.pks
@@ -24,3 +26,9 @@ whenever sqlerror exit failure rollback
 @db/packages/request_api.pkb
 @db/packages/app_errors.pks
 @db/packages/app_errors.pkb
+
+-- The APIs. The schema must be enabled for ORDS. An APEX workspace schema usually is.
+@db/ords/data_requests_api.sql
+
+-- Production only. The demo leaves the sharing API open.
+-- @db/ords/protect_sharing_api.sql
