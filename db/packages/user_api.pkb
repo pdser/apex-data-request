@@ -44,7 +44,37 @@ create or replace package body user_api as
   end check_admin;
 
 
-  procedure save_user (
+  procedure check_department (
+    p_department_id  in dr_users.department_id%type,
+    p_role           in dr_users.role%type
+  ) is
+  begin
+    if p_role = 'APPROVER' and p_department_id is null then
+      raise_application_error(-20018, 'An approver needs a department.');
+    end if;
+  end check_department;
+
+
+  procedure add_user (
+    p_username       in dr_users.username%type,
+    p_full_name      in dr_users.full_name%type,
+    p_department_id  in dr_users.department_id%type,
+    p_role           in dr_users.role%type,
+    p_user           in varchar2
+  ) is
+  begin
+    check_admin(p_user);
+    check_department(p_department_id, p_role);
+
+    insert into dr_users (username, full_name, department_id, role)
+    values (upper(trim(p_username)), trim(p_full_name), p_department_id, p_role);
+  exception
+    when dup_val_on_index then
+      raise_application_error(-20020, 'This user is already here. Open them from the list to change them.');
+  end add_user;
+
+
+  procedure change_user (
     p_username       in dr_users.username%type,
     p_full_name      in dr_users.full_name%type,
     p_department_id  in dr_users.department_id%type,
@@ -54,14 +84,11 @@ create or replace package body user_api as
     l_username  dr_users.username%type := upper(trim(p_username));
   begin
     check_admin(p_user);
+    check_department(p_department_id, p_role);
 
     -- Otherwise the last admin could lock everyone out
     if l_username = upper(p_user) and p_role <> 'ADMIN' then
       raise_application_error(-20017, 'You can''t remove your own admin role.');
-    end if;
-
-    if p_role = 'APPROVER' and p_department_id is null then
-      raise_application_error(-20018, 'An approver needs a department.');
     end if;
 
     update dr_users
@@ -71,10 +98,9 @@ create or replace package body user_api as
     where  username = l_username;
 
     if sql%rowcount = 0 then
-      insert into dr_users (username, full_name, department_id, role)
-      values (l_username, trim(p_full_name), p_department_id, p_role);
+      raise_application_error(-20026, 'We can''t find this user.');
     end if;
-  end save_user;
+  end change_user;
 
 end user_api;
 /

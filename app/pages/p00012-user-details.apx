@@ -176,6 +176,28 @@ page 12 (
         }
     )
 
+    button add (
+        buttonName: ADD
+        label: Add User
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P12_USERNAME
+        }
+    )
+
     button cancel (
         buttonName: CANCEL
         label: Cancel
@@ -205,7 +227,7 @@ page 12 (
         buttonName: SAVE
         label: Save
         layout {
-            sequence: 20
+            sequence: 30
             region: @buttons
             slot: next
         }
@@ -217,43 +239,19 @@ page 12 (
         behavior {
             warnOnUnsavedChanges: doNotCheck
         }
-    )
-
-    process close-dialog (
-        name: Close Dialog
-        type: closeDialog
-        execution {
-            sequence: 50
-        }
-        advanced {
-            executionMappingIdentifier: 1201
-        }
         serverSideCondition {
-            type: requestIsContainedInValue
-            value: SAVE
+            type: itemIsNotNull
+            item: P12_USERNAME
         }
     )
 
-    process initialize-form (
-        name: Initialize Form
-        type: formInitialization
-        formRegion: @edit-user
-        execution {
-            sequence: 10
-            point: beforeHeader
-        }
-        advanced {
-            executionMappingIdentifier: 1202
-        }
-    )
-
-    process save-user (
-        name: Save User
+    process add-user (
+        name: Add User
         type: executeCode
         source {
             plsqlCode:
                 ```plsql
-                user_api.save_user (
+                user_api.add_user (
                   p_username      => :P12_USERNAME,
                   p_full_name     => :P12_FULL_NAME,
                   p_department_id => :P12_DEPARTMENT_ID,
@@ -266,13 +264,70 @@ page 12 (
             sequence: 20
         }
         advanced {
-            executionMappingIdentifier: 1203
+            executionMappingIdentifier: 1201
+        }
+        successMessage {
+            successMessage: User added.
+        }
+        serverSideCondition {
+            whenButtonPressed: @add
+        }
+    )
+
+    process change-user (
+        name: Change User
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                user_api.change_user (
+                  p_username      => :P12_USERNAME,
+                  p_full_name     => :P12_FULL_NAME,
+                  p_department_id => :P12_DEPARTMENT_ID,
+                  p_role          => :P12_ROLE,
+                  p_user          => :APP_USER
+                );
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 1202
         }
         successMessage {
             successMessage: User saved.
         }
         serverSideCondition {
             whenButtonPressed: @save
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 1203
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: ADD,SAVE
+        }
+    )
+
+    process initialize-form (
+        name: Initialize Form
+        type: formInitialization
+        formRegion: @edit-user
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 1204
         }
     )
 

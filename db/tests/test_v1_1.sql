@@ -28,9 +28,9 @@ declare
       when 'ASK'         then request_api.submit_request(l_dataset, p_user, 'Test', sysdate + 30, l_new);
       when 'APPROVE'     then request_api.approve_request(l_request, p_user, sysdate + 30);
       when 'ASK AGAIN'   then request_api.resubmit_request(l_request, p_user, 'More detail', sysdate + 30);
-      when 'SAVE USER'   then user_api.save_user('NEW@EXAMPLE.COM', 'New', null, 'REQUESTER', p_user);
-      when 'NO DEPT'     then user_api.save_user('NEW@EXAMPLE.COM', 'New', null, 'APPROVER', p_user);
-      when 'DROP ADMIN'  then user_api.save_user(p_user, 'Me', null, 'REQUESTER', p_user);
+      when 'ADD USER'    then user_api.add_user('NEW@EXAMPLE.COM', 'New', null, 'REQUESTER', p_user);
+      when 'NO DEPT'     then user_api.add_user('NEW@EXAMPLE.COM', 'New', null, 'APPROVER', p_user);
+      when 'DROP ADMIN'  then user_api.change_user(p_user, 'Me', null, 'REQUESTER', p_user);
     end case;
     check_true(p_name || ' (no error)', false);
   exception
@@ -92,7 +92,7 @@ begin
   check_true('It can go back to draft',                  dataset_status = 'DRAFT');
 
   -- Users
-  expect_error('Only an admin can save users',           -20016, 'SAVE USER', c_clara);
+  expect_error('Only an admin can add users',            -20016, 'ADD USER', c_clara);
   expect_error('An approver needs a department',         -20018, 'NO DEPT', c_jane);
   expect_error('You can''t drop your own admin role',    -20017, 'DROP ADMIN', c_jane);
 
