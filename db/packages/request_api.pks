@@ -23,5 +23,13 @@ create or replace package request_api as
     p_reason      in dr_requests.return_reason%type
   );
 
+  -- Changes a returned request and sends it again
+  procedure resubmit_request (
+    p_request_id       in dr_requests.request_id%type,
+    p_user             in varchar2,
+    p_purpose          in dr_requests.purpose%type,
+    p_requested_until  in date
+  );
+
 end request_api;
 /

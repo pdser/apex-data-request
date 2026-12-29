@@ -1,5 +1,5 @@
 -- Tests the rules in request_api. Prints PASS or FAIL.
--- Rolls back at the end, so it leaves no data behind.
+-- Needs the demo data and demo users. Rolls back at the end.
 declare
   c_user       constant varchar2(100) := 'JOHN@EXAMPLE.COM';
   c_owner      constant varchar2(100) := 'CLARA@EXAMPLE.COM';
@@ -78,20 +78,20 @@ begin
 
   -- Approve and return
   expect_decision_error('Request must exist',                 -20014, 'APPROVE', -1,   c_owner);
-  expect_decision_error('Only the owner can approve',         -20011, 'APPROVE', l_id, c_other);
-  expect_decision_error('Only the owner can return',          -20011, 'RETURN',  l_id, c_other);
+  expect_decision_error('Only the right department can approve',         -20011, 'APPROVE', l_id, c_other);
+  expect_decision_error('Only the right department can return',          -20011, 'RETURN',  l_id, c_other);
   expect_decision_error('Approval needs a date after today',  -20002, 'APPROVE', l_id, c_owner, p_until  => sysdate);
   expect_decision_error('Return needs a reason',              -20013, 'RETURN',  l_id, c_owner, p_reason => ' ');
 
   request_api.approve_request(l_id, c_owner, sysdate + 30);
-  check_true('Owner can approve', status_of(l_id) = 'APPROVED');
+  check_true('Approver can approve', status_of(l_id) = 'APPROVED');
   expect_decision_error('Closed request can''t change',       -20010, 'RETURN',  l_id, c_owner);
 
   request_api.submit_request(l_published, c_user, 'Second report', sysdate + 30, l_id);
   request_api.return_request(l_id, c_owner, 'Please say which teams you need');
-  check_true('Owner can return', status_of(l_id) = 'RETURNED');
+  check_true('Approver can return', status_of(l_id) = 'RETURNED');
 
-  -- John owns the holiday calendar, so this is his own request
+  -- John approves for Operations, which owns the holiday calendar
   request_api.submit_request(l_own, c_user, 'Roster planning', sysdate + 30, l_id);
   expect_decision_error('Can''t approve your own request',    -20012, 'APPROVE', l_id, c_user);
 
