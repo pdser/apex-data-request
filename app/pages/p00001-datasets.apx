@@ -42,7 +42,9 @@ page 1 (
                        title,
                        description,
                        department,
-                       owner_user
+                       owner_user,
+                       -- You can't ask for your own data
+                       case when owner_user <> :APP_USER then 'Ask for this' end as ask
                 from   dr_datasets
                 where  status = 'PUBLISHED'
                 ```
@@ -143,6 +145,57 @@ page 1 (
             }
             advanced {
                 endUserAlias: E
+            }
+        )
+
+        column ASK (
+            type: link
+            heading {
+                heading: &nbsp;
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+            link {
+                target: {
+                    page: 2
+                    items: {
+                        P2_DATASET_ID: \#DATASET_ID#\
+                    }
+                    clearCache: 2
+                }
+                linkText: #ASK#
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+    )
+
+    dynamicAction refresh-after-dialog (
+        name: Refresh After Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @datasets
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @datasets
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
             }
         )
 

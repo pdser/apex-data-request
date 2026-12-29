@@ -42,6 +42,9 @@ app DATA-REQUESTS (
     reportPrinting {
         type: useInstanceSettings
     }
+    errorHandling {
+        errorHandlingFunctionName: app_errors.handle
+    }
     runtime {
         allowFeedback: true
     }

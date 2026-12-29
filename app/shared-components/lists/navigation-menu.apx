@@ -11,11 +11,33 @@ list navigation-menu (
         }
         isCurrent {
             type: pages
-            pages: 1
+            pages: [
+                1
+                2
+            ]
         }
         link {
             target: {
                 page: 1
+            }
+        }
+    )
+
+    entry my-requests (
+        label: My Requests
+        icon {
+            imageIconCssClasses: fa-send-o
+        }
+        layout {
+            sequence: 20
+        }
+        isCurrent {
+            type: pages
+            pages: 3
+        }
+        link {
+            target: {
+                page: 3
             }
         }
     )
