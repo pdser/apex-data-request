@@ -145,4 +145,26 @@ list navigation-menu (
         }
     )
 
+    entry sharing-report (
+        label: Sharing Report
+        icon {
+            imageIconCssClasses: fa-share-alt
+        }
+        layout {
+            sequence: 70
+        }
+        isCurrent {
+            type: pages
+            pages: 13
+        }
+        link {
+            target: {
+                page: 13
+            }
+        }
+        security {
+            authorizationScheme: @is-admin
+        }
+    )
+
 )

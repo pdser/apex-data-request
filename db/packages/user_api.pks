@@ -12,8 +12,16 @@ create or replace package user_api as
     p_department_id  in dr_departments.department_id%type
   ) return boolean;
 
-  -- Adds a user, or changes one. Only admins can do this.
-  procedure save_user (
+  -- Only admins can add or change users
+  procedure add_user (
+    p_username       in dr_users.username%type,
+    p_full_name      in dr_users.full_name%type,
+    p_department_id  in dr_users.department_id%type,
+    p_role           in dr_users.role%type,
+    p_user           in varchar2
+  );
+
+  procedure change_user (
     p_username       in dr_users.username%type,
     p_full_name      in dr_users.full_name%type,
     p_department_id  in dr_users.department_id%type,
