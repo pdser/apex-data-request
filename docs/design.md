@@ -12,14 +12,15 @@ It does not store or clean the data itself. It only tracks what exists, who aske
 
 | Release | What you can do |
 | --- | --- |
-| v1.0 | Add a dataset, search, ask for it, approve or return, see the result |
-| v1.1 | Departments and roles, a check before a dataset goes live, resubmit, history |
+| v1.0 | Add a dataset and publish it yourself, search, ask for it, approve or return, see the result |
+| v1.1 | An admin checks a dataset before it goes live. Departments and roles, resubmit, history |
 | v1.2 | A report of who shared what, with whom and until when |
 
 I want the whole flow working first, even if each step is basic. After that I add to it.
 
 ## Rules in v1.0
 
+- The owner publishes their own dataset. Nobody checks it first
 - You can only ask for a published dataset
 - You can't have two open requests for the same dataset
 - You can't approve your own request
@@ -72,7 +73,7 @@ A user has one role and one department. Approvers and admins can ask for data to
 ## Rules in v1.1
 
 - You can only add datasets for your own department, and only decide on requests for them
-- An admin checks a dataset before it goes live
+- The approver sends a dataset for review, and an admin publishes it. If it is not ready, the admin sends it back and says why
 - You can only edit a draft. To change a live dataset, move it back to draft first
 - You can't move it back while someone is waiting for an answer
 - If your request is returned, you can change it and send it again
