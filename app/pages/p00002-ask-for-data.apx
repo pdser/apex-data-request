@@ -1,0 +1,266 @@
+page 2 (
+    name: Ask for Data
+    alias: ASK-FOR-DATA
+    title: Ask for Data
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region ask-for-data (
+        name: Ask for Data
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select dataset_id, title, department
+                from   dr_datasets
+                where  status = 'PUBLISHED'
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P2_DATASET_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @ask-for-data
+            slot: regionBody
+        }
+        source {
+            formRegion: @ask-for-data
+            column: DATASET_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P2_DEPARTMENT (
+        type: displayOnly
+        label {
+            label: Department
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @ask-for-data
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @ask-for-data
+            column: DEPARTMENT
+            dataType: varchar2
+        }
+    )
+
+    pageItem P2_PURPOSE (
+        type: textarea
+        label {
+            label: What do you need it for?
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @ask-for-data
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            valueRequired: true
+            maxLength: 1000
+        }
+    )
+
+    pageItem P2_REQUESTED_UNTIL (
+        type: datePicker
+        label {
+            label: Until when?
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @ask-for-data
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+    )
+
+    pageItem P2_TITLE (
+        type: displayOnly
+        label {
+            label: Dataset
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @ask-for-data
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @ask-for-data
+            column: TITLE
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button send (
+        buttonName: SEND
+        label: Send Request
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 201
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SEND
+        }
+    )
+
+    process initialize-form (
+        name: Initialize Form
+        type: formInitialization
+        formRegion: @ask-for-data
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 202
+        }
+    )
+
+    process submit-request (
+        name: Submit Request
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  l_request_id  dr_requests.request_id%type;
+                begin
+                  request_api.submit_request (
+                    p_dataset_id      => :P2_DATASET_ID,
+                    p_user            => :APP_USER,
+                    p_purpose         => :P2_PURPOSE,
+                    p_requested_until => to_date(:P2_REQUESTED_UNTIL, 'DD-MON-YYYY'),
+                    p_request_id      => l_request_id
+                  );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 203
+        }
+        successMessage {
+            successMessage: Request sent.
+        }
+        serverSideCondition {
+            whenButtonPressed: @send
+        }
+    )
+
+)
