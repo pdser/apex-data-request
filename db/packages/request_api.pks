@@ -11,5 +11,17 @@ create or replace package request_api as
     p_request_id       out dr_requests.request_id%type
   );
 
+  procedure approve_request (
+    p_request_id      in dr_requests.request_id%type,
+    p_user            in varchar2,
+    p_approved_until  in date
+  );
+
+  procedure return_request (
+    p_request_id  in dr_requests.request_id%type,
+    p_user        in varchar2,
+    p_reason      in dr_requests.return_reason%type
+  );
+
 end request_api;
 /
