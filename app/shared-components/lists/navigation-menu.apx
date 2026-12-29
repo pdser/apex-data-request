@@ -1,0 +1,23 @@
+list navigation-menu (
+    name: Navigation Menu
+
+    entry datasets (
+        label: Datasets
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 10
+        }
+        isCurrent {
+            type: pages
+            pages: 1
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+)
