@@ -14,6 +14,8 @@ whenever sqlerror exit failure rollback
 -- Demo users. Leave this out in production.
 @db/changes/004_demo_users.sql
 
+@db/changes/005_drop_old_columns.sql
+
 @db/packages/user_api.pks
 @db/packages/user_api.pkb
 @db/packages/dataset_api.pks
