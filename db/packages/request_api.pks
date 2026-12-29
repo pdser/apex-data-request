@@ -1,0 +1,15 @@
+create or replace package request_api as
+
+  -- Rules for data requests. Pages call this package.
+  -- They don't change dr_requests directly.
+
+  procedure submit_request (
+    p_dataset_id       in  dr_requests.dataset_id%type,
+    p_user             in  varchar2,
+    p_purpose          in  dr_requests.purpose%type,
+    p_requested_until  in  date,
+    p_request_id       out dr_requests.request_id%type
+  );
+
+end request_api;
+/
