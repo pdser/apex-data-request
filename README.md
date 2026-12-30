@@ -11,6 +11,24 @@ The [design notes](docs/design.md) are a good place to start. They show two thin
 
 The issues, pull requests and releases show the rest of the SDLC.
 
+## Try it in two minutes
+
+Sign in as each person, in this order.
+
+### Ask for data
+
+1. **Robin** needs some data. Find *Monthly spend by cost centre*, click *Ask for this* and send the request.
+2. **Matt** looks after Finance data. Open *Waiting for Me* and approve it.
+3. **Jane** is the admin. Open *Sharing Report* to see who is using what.
+
+### Share a new dataset
+
+1. **Sophie** looks after Facilities data. Open *My Datasets*, add a dataset and send it for review.
+2. **Jane** checks it. Open *Datasets to Check* and publish it.
+3. **Robin** can now find it in *Datasets* and ask for it.
+
+[Open the app](https://oracleapex.com/ords/r/correctiondemo/data-requests). The sign-in details are in my CV.
+
 ## What you can do in v1.2
 
 **Everyone**
