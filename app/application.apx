@@ -16,7 +16,6 @@ app DATA-REQUESTS (
     navigationMenu {
         listTemplate: @/side-navigation-menu
         templateOptions: [
-            #DEFAULT#
             t-TreeNav--styleA
             js-navCollapsed--hidden
         ]
